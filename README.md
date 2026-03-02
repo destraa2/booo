@@ -3,7 +3,7 @@
 Telegram-бот на Python, который помогает питаться правильно при любом бюджете:
 - собирает профиль пользователя (пол, возраст, вес, рост, активность, бюджет),
 - генерирует бюджетный рацион с сезонными продуктами,
-- анализирует фото тарелки через OpenAI Vision (КБЖУ + оценка),
+- анализирует фото тарелки через OpenAI Vision или Gemini Vision (КБЖУ + оценка),
 - ведёт Food Mood (эстетический дневник питания),
 - показывает прогресс дня в виде мини-графика,
 - хранит статистику и историю в SQLite,
@@ -21,7 +21,7 @@ Telegram-бот на Python, который помогает питаться п
 - Python 3.10+
 - aiogram 3.x
 - SQLite (aiosqlite)
-- OpenAI SDK (Vision + текст)
+- OpenAI SDK (Vision + текст) или Gemini API
 - Pillow (сжатие изображений)
 - APScheduler (напоминания)
 
@@ -39,15 +39,28 @@ python main.py
 
 Обязательные:
 - `TELEGRAM_BOT_TOKEN`
-- `OPENAI_API_KEY`
+- `AI_PROVIDER` (`openai` или `gemini`)
+- `OPENAI_API_KEY` (если `AI_PROVIDER=openai`) или `GEMINI_API_KEY` (если `AI_PROVIDER=gemini`)
 
 Опциональные:
 - `OPENAI_VISION_MODEL` (по умолчанию `gpt-4o-mini`)
+- `GEMINI_VISION_MODEL` (по умолчанию `gemini-2.0-flash`)
 - `DATABASE_PATH` (по умолчанию `./bot.db`)
 - `BOT_TIMEZONE`
 - `REMINDER_WATER_ENABLED`
 - `REMINDER_MEAL_ENABLED`
 - `RECEIPT_API_TOKEN` (для полноценного разбора чеков через внешний API)
+
+### Пример `.env` для Gemini (без OpenAI)
+
+```env
+TELEGRAM_BOT_TOKEN=your_telegram_bot_token
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_VISION_MODEL=gemini-2.0-flash
+DATABASE_PATH=./bot.db
+BOT_TIMEZONE=Europe/Moscow
+```
 
 ## Как это работает
 

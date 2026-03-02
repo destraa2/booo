@@ -30,7 +30,13 @@ async def run() -> None:
     )
     dp = Dispatcher()
 
-    ai = NutritionAI(api_key=config.openai_api_key, model=config.openai_model)
+    ai = NutritionAI(
+        provider=config.ai_provider,
+        openai_api_key=config.openai_api_key,
+        openai_model=config.openai_model,
+        gemini_api_key=config.gemini_api_key,
+        gemini_model=config.gemini_model,
+    )
     dp.include_router(build_router(db, ai, config))
 
     reminder_service = ReminderService(

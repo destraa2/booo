@@ -14,8 +14,11 @@ ENV_FILE = BASE_DIR / ".env"
 @dataclass(slots=True)
 class Config:
     telegram_token: str
+    ai_provider: str
     openai_api_key: str
     openai_model: str
+    gemini_api_key: str
+    gemini_model: str
     database_path: str
     timezone: str
     reminder_water_enabled: bool
@@ -34,18 +37,29 @@ def load_config() -> Config:
     load_dotenv(ENV_FILE, override=False)
 
     telegram_token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+    ai_provider = os.getenv("AI_PROVIDER", "openai").strip().lower()
     openai_api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
     if not telegram_token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN is required in environment.")
 
-    if not openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is required in environment.")
+    if ai_provider not in {"openai", "gemini"}:
+        raise RuntimeError("AI_PROVIDER must be either 'openai' or 'gemini'.")
+
+    if ai_provider == "openai" and not openai_api_key:
+        raise RuntimeError("OPENAI_API_KEY is required when AI_PROVIDER=openai.")
+
+    if ai_provider == "gemini" and not gemini_api_key:
+        raise RuntimeError("GEMINI_API_KEY is required when AI_PROVIDER=gemini.")
 
     return Config(
         telegram_token=telegram_token,
+        ai_provider=ai_provider,
         openai_api_key=openai_api_key,
         openai_model=os.getenv("OPENAI_VISION_MODEL", "gpt-4o-mini").strip(),
+        gemini_api_key=gemini_api_key,
+        gemini_model=os.getenv("GEMINI_VISION_MODEL", "gemini-2.0-flash").strip(),
         database_path=os.getenv("DATABASE_PATH", str(BASE_DIR / "bot.db")).strip(),
         timezone=os.getenv("BOT_TIMEZONE", "Europe/Moscow").strip(),
         reminder_water_enabled=_as_bool(os.getenv("REMINDER_WATER_ENABLED"), True),
