@@ -41,11 +41,11 @@ async def run() -> None:
         enable_meal=config.reminder_meal_enabled,
     )
 
-    async def on_startup(_: Dispatcher) -> None:
+    async def on_startup(*_: object, **__: object) -> None:
         reminder_service.start()
         logging.info("Bot started successfully.")
 
-    async def on_shutdown(_: Dispatcher) -> None:
+    async def on_shutdown(*_: object, **__: object) -> None:
         await reminder_service.stop()
         await bot.session.close()
         logging.info("Bot shutdown completed.")
@@ -53,8 +53,12 @@ async def run() -> None:
     dp.startup.register(on_startup)
     dp.shutdown.register(on_shutdown)
 
-    await bot.delete_webhook(drop_pending_updates=True)
-    await dp.start_polling(bot)
+    try:
+        await bot.delete_webhook(drop_pending_updates=True)
+        await dp.start_polling(bot)
+    finally:
+        if not bot.session.closed:
+            await bot.session.close()
 
 
 if __name__ == "__main__":
