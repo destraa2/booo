@@ -1,0 +1,8 @@
+aiogram
+aiosqlite
+openai
+Pillow
+python-dotenv
+APScheduler
+aiohttp
+pyzbar
